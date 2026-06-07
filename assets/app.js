@@ -36,7 +36,7 @@ const data = {
   video: [
     { title:'AIGC 广告歌',desc:'AI 辅助创作的广告歌曲视频，探索 AI 在音乐与广告创意中的应用。',file:'AIGC广告歌.mp4',tags:['AI','广告','音乐'],cover:'AI 广告歌',bg:'#2a1a3a' },
     { title:'AIGC 视频 1',desc:'AI 辅助生成的创意视频，结合 AI 素材与后期剪辑。',file:'AIGC视频1.mp4',tags:['AI Video','创意','短片'],cover:'AIGC 视频',bg:'#1a2a3a' },
-    { title:'南澳妈祖',desc:'潮汕文化主题视频，地方传统文化与现代影像技术的结合。',file:'南澳妈祖.mp4',tags:['文化','纪实','视频'],cover:'南澳妈祖',bg:'#1a2a2a' }
+    { title:'南澳妈祖',desc:'潮汕文化主题视频，地方传统文化与现代影像技术的结合。',file:'https://work-portfolio.oss-cn-shenzhen.aliyuncs.com/nanaomazu.mp4',tags:['文化','纪实','视频'],cover:'南澳妈祖',bg:'#1a2a2a' }
   ],
   copy: [
     { title:'广告文案 — 榄菊',name:'榄菊',type:'文案',desc:'榄菊品牌广告文案策划，品牌定位与核心卖点提炼。',
@@ -78,7 +78,8 @@ function renderProjectGrid(id, items, opts) {
     <article class="project-card reveal">
       ${isVideo?`
       <div class="video-cover"
-           data-vsrc="${base}${w.file}"
+           data-vsrc="${w.file&&w.file.startsWith('http')?w.file:base+(w.file||'')}"
+           ${w.bvid?`data-bvid="${w.bvid}"`:''}
            data-vtitle="${w.title}"
            data-vdesc="${w.desc}"
            style="background:linear-gradient(160deg,${w.bg||'#1a1a2e'} 0%,#0d0d14 100%);">
@@ -101,7 +102,7 @@ function renderProjectGrid(id, items, opts) {
       <div class="project-body">
         <h3>${w.title}</h3><p>${w.desc}</p>
         ${w.tags?`<div class="tag-row">${w.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`:''}
-        <a class="demo-link magnetic" href="${base}${w.file}" target="_blank" rel="noreferrer">${isVideo?'播放视频':'打开页面'} →</a>
+        <a class="demo-link magnetic" href="${isVideo&&w.bvid?'#':base+(w.file||'')}" target="_blank" rel="noreferrer">${isVideo?'播放视频':'打开页面'} →</a>
       </div>
     </article>`).join('');
   observeNewReveals();
@@ -195,22 +196,64 @@ function bindPreview() {
 function bindVideo() {
   const dlg = $('#videoDialog'), plr = $('#videoPlayer'), ttl = $('#videoDialogTitle'), dsc = $('#videoDialogDesc');
   if (!dlg||!plr) return;
+
+  const clearBilibili = () => {
+    const old = dlg.querySelector('.bilibili-embed');
+    if (old) old.remove();
+    plr.style.display = '';
+  };
+
   document.body.addEventListener('click', e => {
-    const thumb = e.target.closest('[data-vsrc]');
+    const thumb = e.target.closest('[data-vsrc],[data-bvid]');
     if (!thumb) return;
-    plr.src = thumb.dataset.vsrc; ttl.textContent = thumb.dataset.vtitle||''; dsc.textContent = thumb.dataset.vdesc||'';
-    if (typeof dlg.showModal === 'function') { dlg.showModal(); plr.play().catch(()=>{}); }
+    const bvid = thumb.dataset.bvid;
+    if (ttl) ttl.textContent = thumb.dataset.vtitle||'';
+    if (dsc) dsc.textContent = thumb.dataset.vdesc||'';
+
+    clearBilibili();
+
+    if (bvid) {
+      // Bilibili embed
+      plr.style.display = 'none';
+      const iframe = document.createElement('iframe');
+      iframe.className = 'bilibili-embed';
+      iframe.src = 'https://player.bilibili.com/player.html?bvid=' + bvid + '&page=1&high_quality=1';
+      iframe.setAttribute('scrolling', 'no');
+      iframe.setAttribute('frameborder', '0');
+      iframe.setAttribute('allowfullscreen', 'true');
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
+      plr.insertAdjacentElement('afterend', iframe);
+    } else {
+      plr.src = thumb.dataset.vsrc || '';
+    }
+
+    if (typeof dlg.showModal === 'function') {
+      dlg.showModal();
+      if (!bvid) plr.play().catch(()=>{});
+    }
   });
+
+  const closeVideo = () => {
+    dlg.close();
+    plr.pause();
+    clearBilibili();
+  };
+
   const cb = dlg.querySelector('.dialog-close');
-  if (cb) cb.addEventListener('click', () => { dlg.close(); plr.pause(); });
-  dlg.addEventListener('click', e => { if (e.target===dlg) { dlg.close(); plr.pause(); } });
+  if (cb) cb.addEventListener('click', closeVideo);
+  dlg.addEventListener('click', e => { if (e.target===dlg) closeVideo(); });
 }
 window.addEventListener('keydown', e => {
   if (e.key==='Escape') {
     const pd=$('#previewDialog'),vd=$('#videoDialog'),vp=$('#videoPlayer');
     const cd=$('#copyDialog');
     if (pd&&pd.open) pd.close();
-    if (vd&&vd.open) { vd.close(); if(vp)vp.pause(); }
+    if (vd&&vd.open) {
+      vd.close();
+      if (vp) { vp.pause(); vp.style.display = ''; }
+      const bi = vd.querySelector('.bilibili-embed');
+      if (bi) bi.remove();
+    }
     if (cd&&cd.open) cd.close();
   }
 });
