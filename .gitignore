@@ -18,3 +18,6 @@ zuoping/
 *.drivedownload
 *_附件.zip
 *简历.pdf
+
+# Large video files (hosted on OSS)
+assets/videos/nanaomazu.mp4

@@ -45,7 +45,7 @@ img,video{display:block;max-width:100%;height:auto}
    ============================== */
 main{user-select:none;-webkit-user-select:none}
 main img,main video,main iframe{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
-#previewDialog img,#videoDialog video,#copyDialog iframe{-webkit-user-drag:none;pointer-events:auto}
+#previewDialog img,#videoDialog video{-webkit-user-drag:none;pointer-events:auto}
 /* 联系方式区域允许选择和复制 */
 #contact,#contact *{user-select:text!important;-webkit-user-select:text!important}
 #contact a,#contact .contact-links a{-webkit-user-drag:auto}
@@ -236,7 +236,7 @@ main img,main video,main iframe{-webkit-user-drag:none;user-select:none;-webkit-
    ============================== */
 .section-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:44px;align-items:end;margin-bottom:48px;border-bottom:1px solid var(--rule)}
 .section-head .ws-title{margin-bottom:44px}
-.section-head .body-p{white-space:nowrap;overflow:visible;font-size:15px}
+.section-head .body-p{white-space:normal;overflow:hidden;font-size:15px;text-overflow:ellipsis}
 
 /* ==============================
    图片瀑布流 (CSS Columns)
@@ -360,16 +360,97 @@ main img,main video,main iframe{-webkit-user-drag:none;user-select:none;-webkit-
 .copy-card{cursor:pointer;transition:background .8s ease}
 .copy-card:hover{background:rgba(184,149,90,.055)}
 
-/* 文案 PDF 预览弹窗 — iframe 内嵌 */
-#copyDialog{width:min(860px,calc(100vw - 24px))}
-.copy-viewer-container{display:flex;flex-direction:column}
-.copy-iframe{
-  display:block;width:100%;max-width:100%;height:500px;border:none;
-  background:var(--paper);
+/* 文案 PDF 预览弹窗 — PDF.js canvas 渲染 */
+#copyDialog{
+  width:min(860px,calc(100vw - 24px));
+  display:flex;flex-direction:column;
 }
-.pdf-info{padding:20px 24px 24px;border-top:1px solid var(--rule)}
+.copy-viewer-container{
+  display:flex;flex-direction:column;min-width:0;
+  flex:1;min-height:0;
+}
+.pdf-toolbar{
+  display:flex;align-items:center;justify-content:center;gap:20px;
+  padding:12px 20px;border-bottom:1px solid var(--rule);
+  background:rgba(247,243,236,.6);user-select:none;
+  flex-shrink:0;
+}
+.pdf-nav-btn{
+  font-family:var(--sans-cn);font-size:11px;letter-spacing:.14em;
+  color:var(--ink-m);background:none;border:1px solid var(--rule);
+  padding:6px 16px;border-radius:2px;cursor:pointer;
+  transition:color .3s,border-color .3s,background .3s;
+}
+.pdf-nav-btn:hover{color:var(--ink);border-color:var(--gold);background:rgba(184,149,90,.06)}
+.pdf-nav-btn:disabled{opacity:.3;pointer-events:none}
+.pdf-page-info{
+  font-family:var(--display);font-size:14px;font-style:italic;color:var(--ink-s);
+  font-feature-settings:"tnum" 1;user-select:none;
+}
+.pdf-canvas-wrap{
+  display:flex;justify-content:center;padding:24px;
+  background:var(--paper);overflow-y:auto;overflow-x:hidden!important;
+  flex:1;min-height:0;max-width:100%;
+}
+.pdf-canvas-wrap canvas{
+  max-width:100%!important;height:auto!important;
+  box-shadow:0 2px 20px rgba(28,24,16,.1);
+  user-select:none;-webkit-user-select:none;
+  pointer-events:none;
+}
+/* 文字内容展示区 */
+.copy-content-wrap{
+  padding:32px 40px;background:var(--paper);
+  flex:1;min-width:0;min-height:0;
+  overflow-y:auto;overflow-x:hidden!important;
+  border-bottom:1px solid var(--rule);
+  box-sizing:border-box;
+}
+.copy-content-text{
+  margin:0 auto;padding:0 20px;border:none;background:transparent;
+  font-family:var(--serif-cn);font-size:15px;font-weight:300;
+  line-height:2;color:var(--ink);
+  word-break:break-word;overflow-wrap:break-word;
+  white-space:pre-wrap;word-wrap:break-word;
+  overflow-x:hidden!important;max-width:100%;box-sizing:border-box;
+}
+.copy-content-text p{margin:0 0 .8em}
+.copy-content-text p:last-child{margin-bottom:0}
+.copy-content-text strong{font-weight:500}
+/* 章节分隔线 */
+.md-rule{
+  border:none;border-top:1px solid var(--rule);
+  margin:1.5em 0 1em;width:100%;max-width:100%;
+}
+/* 标题层级 */
+.md-h1{font-size:20px;font-weight:500;margin:0 0 .6em;line-height:1.5;word-break:break-word}
+.md-h2{font-size:17px;font-weight:500;margin:0 0 .5em;line-height:1.5;word-break:break-word}
+.md-h3{font-size:15px;font-weight:500;margin:.6em 0 .4em;line-height:1.5;word-break:break-word}
+/* 表格 */
+.md-table{
+  width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;margin:1em 0;
+  font-size:13px;line-height:1.7;
+}
+.md-table thead th{
+  border:1px solid var(--rule);padding:6px 10px;
+  font-weight:500;background:rgba(184,149,90,.08);
+  text-align:center;word-break:break-word;overflow-wrap:break-word;
+}
+.md-table td{
+  border:1px solid var(--rule);padding:6px 10px;
+  vertical-align:middle;text-align:center;
+  word-break:break-word!important;overflow-wrap:break-word;
+}
+.pdf-info{
+  padding:20px 24px 24px;border-top:1px solid var(--rule);
+  flex-shrink:0;background:var(--washi);
+}
 .pdf-info h3{margin:0 0 6px;font-family:var(--serif-cn);font-size:20px;font-weight:300}
 .pdf-info p{margin:0;color:var(--ink-m);line-height:1.7;font-size:14px}
+
+/* 视频弹窗响应式 */
+#videoDialog video{width:100%;max-height:68vh;object-fit:contain;background:var(--ink)}
+#videoDialog{overflow:hidden}
 
 /* ==============================
    联系方式
@@ -399,9 +480,11 @@ main img,main video,main iframe{-webkit-user-drag:none;user-select:none;-webkit-
 /* ==============================
    弹窗
    ============================== */
-dialog{width:min(900px,calc(100vw - 24px));border:1px solid var(--rule);padding:0;background:var(--washi);color:var(--ink);cursor:auto;max-height:90vh;overflow-y:auto;overflow-x:hidden}
+dialog{width:min(900px,calc(100vw - 24px));border:1px solid var(--rule);padding:0;background:var(--washi);color:var(--ink);cursor:auto;max-height:90vh;overflow-y:auto;overflow-x:hidden!important}
 dialog *{cursor:auto}
 dialog::backdrop{background:rgba(28,24,16,.36)}
+dialog:not([open]){display:none!important;pointer-events:none!important}
+dialog:not([open])::backdrop{display:none!important;pointer-events:none!important}
 dialog img,dialog video{width:100%;max-height:68vh;object-fit:contain;background:var(--ink)}
 dialog .bilibili-embed{width:100%;height:68vh;max-height:68vh;border:none;display:block}
 dialog>div:not(.copy-viewer-container){padding:20px 24px 24px}
@@ -535,8 +618,16 @@ dialog p{margin:0;color:var(--ink-m);line-height:1.7;font-size:14px}
   .dialog-close{width:36px;height:36px;min-width:36px;min-height:36px;font-size:20px}
   /* 文案弹窗移动端 */
   #copyDialog{width:calc(100vw - 16px)}
-  .copy-iframe{height:350px}
+  .pdf-canvas-wrap{max-height:45vh;padding:12px}
+  .pdf-toolbar{padding:10px 12px;gap:12px}
+  .pdf-nav-btn{font-size:10px;padding:5px 12px}
+  .pdf-page-info{font-size:12px}
   .copy-type-char{font-size:24px}
+  .copy-content-wrap{padding:24px 20px;flex:1;min-height:0}
+  .copy-content-text{font-size:14px;line-height:1.85}
+  .md-h1{font-size:17px}.md-h2{font-size:15px}.md-h3{font-size:13px}
+  .md-table{font-size:11px}
+  .md-table thead th,.md-table td{padding:4px 6px}
   #copyDialog .pdf-info{padding:14px 16px 18px}
   #copyDialog .pdf-info h3{font-size:17px}
   .ink-deco{display:none}
@@ -593,7 +684,7 @@ dialog p{margin:0;color:var(--ink-m);line-height:1.7;font-size:14px}
   /* 项目卡片 → 2列 */
   .project-grid{grid-template-columns:repeat(2,1fr)}
   #copyGrid{grid-template-columns:repeat(2,1fr)}
-  .copy-iframe{height:420px}
+  .pdf-canvas-wrap{max-height:50vh}
   .copy-type-char{font-size:28px}
 
   /* 联系 */

@@ -233,7 +233,7 @@
 
   <dialog id="videoDialog" aria-label="视频播放">
     <button class="dialog-close" type="button" aria-label="关闭">×</button>
-    <video id="videoPlayer" controls playsinline></video>
+    <video id="videoPlayer" controls playsinline preload="metadata"></video>
     <div>
       <h3 id="videoDialogTitle"></h3>
       <p id="videoDialogDesc"></p>
@@ -243,7 +243,17 @@
   <dialog id="copyDialog" aria-label="文案预览">
     <button class="dialog-close" type="button" aria-label="关闭">×</button>
     <div class="copy-viewer-container">
-      <iframe id="copyIframe" class="copy-iframe" src="" title="PDF 预览"></iframe>
+      <div class="pdf-toolbar" id="pdfToolbar">
+        <button class="pdf-nav-btn" id="pdfPrev" disabled>← 上一页</button>
+        <span class="pdf-page-info"><span id="pdfCurrentPage">—</span> / <span id="pdfTotalPages">—</span></span>
+        <button class="pdf-nav-btn" id="pdfNext" disabled>下一页 →</button>
+      </div>
+      <div class="pdf-canvas-wrap" id="pdfCanvasWrap">
+        <canvas id="pdfCanvas"></canvas>
+      </div>
+      <div class="copy-content-wrap" id="copyContentWrap" style="display:none;">
+        <pre class="copy-content-text" id="copyContentText"></pre>
+      </div>
       <div class="pdf-info">
         <h3 id="copyDialogTitle"></h3>
         <p id="copyDialogDesc"></p>
@@ -251,6 +261,7 @@
     </div>
   </dialog>
 
+  <script src="assets/js/pdf.min.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>
